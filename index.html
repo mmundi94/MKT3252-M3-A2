@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Content Planning Studio · MKT3252</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:     #BE185D;
+  --rose-lt:  #FDF2F8;
+  --rose-mid: #FBCFE8;
+  --rose-dk:  #9F1239;
+  --done:     #0A6F4D;
+  --done-lt:  #E6F3EF;
+  --ink:      #1C1917;
+  --ink-2:    #44403C;
+  --ink-3:    #78716C;
+  --ink-4:    #A8A29E;
+  --border:   #E7E5E4;
+  --bg:       #FFF8F5;
+  --white:    #FFFFFF;
+  --g50:      #FAF9F8;
+  --g100:     #F5F4F2;
+  --strong-bg:#F0FDF4; --strong-bdr:#86EFAC; --strong-c:#15803D;
+  --ok-bg:    #FFFBEB; --ok-bdr:   #FCD34D;  --ok-c:    #92400E;
+  --r:12px; --r-sm:7px;
+  --sh: 0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+  --sh-lg: 0 4px 10px rgba(0,0,0,.06),0 16px 48px rgba(0,0,0,.09);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── NAV ── */
+.nav{background:var(--rose-dk);height:52px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300}
+.nav-uni{font-size:13px;font-weight:800;color:#fff;letter-spacing:.02em}
+.nav-r{display:flex;align-items:center;gap:10px}
+.nav-course{font-size:11px;color:rgba(255,255,255,.5)}
+.nav-badge{font-size:11px;font-weight:700;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:20px;letter-spacing:.03em}
+
+/* ── SCREENS ── */
+.screen{display:none}.screen.on{display:block}
+
+/* ═════ INTRO ═════ */
+.intro-page{max-width:900px;margin:36px auto;padding:0 20px}
+.intro-header{margin-bottom:26px}
+.ih-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
+.ih-h1{font-size:clamp(24px,4vw,34px);font-weight:900;color:var(--ink);line-height:1.1;margin-bottom:8px}
+.ih-h1 mark{background:var(--rose-mid);color:var(--rose-dk);border-radius:4px;padding:0 4px}
+.ih-desc{font-size:14px;color:var(--ink-3);max-width:540px;line-height:1.65}
+
+.steps-preview{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:28px}
+@media(max-width:640px){.steps-preview{grid-template-columns:repeat(4,1fr)}}
+.sp-cell{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 8px;text-align:center}
+.sp-num{width:22px;height:22px;border-radius:50%;background:var(--rose);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 5px}
+.sp-label{font-size:10px;color:var(--ink-3);font-weight:600;line-height:1.3}
+
+.sc-heading{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:12px}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+@media(max-width:600px){.sc-grid{grid-template-columns:1fr}}
+
+.sc-card{background:var(--white);border:2px solid var(--border);border-radius:var(--r);padding:20px 18px;cursor:pointer;transition:all .2s;position:relative}
+.sc-card:hover{border-color:var(--rose);box-shadow:var(--sh);transform:translateY(-2px)}
+.sc-card:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.sc-card.picked{border-color:var(--rose);background:var(--rose-lt)}
+.sc-emoji{font-size:26px;display:block;margin-bottom:10px;line-height:1}
+.sc-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--rose);margin-bottom:4px}
+.sc-name{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:5px;line-height:1.3}
+.sc-desc{font-size:12px;color:var(--ink-3);line-height:1.5}
+.sc-tick{position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:50%;background:var(--rose);color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center}
+.sc-card.picked .sc-tick{display:flex}
+
+.btn-start{padding:13px 30px;background:var(--rose);color:#fff;font-size:14px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.btn-start:hover:not(:disabled){background:var(--rose-dk);box-shadow:0 4px 14px rgba(190,24,93,.35);transform:translateY(-1px)}
+.btn-start:disabled{background:var(--border);color:var(--ink-4);cursor:not-allowed}
+
+/* ═════ ACTIVITY ═════ */
+.act-page{display:grid;grid-template-columns:220px 1fr 280px;gap:16px;max-width:1200px;margin:0 auto;padding:18px 18px 60px;align-items:start}
+@media(max-width:1000px){.act-page{grid-template-columns:1fr 260px}}
+@media(max-width:680px){.act-page{grid-template-columns:1fr}}
+
+/* Left: Step navigator */
+.step-nav{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:14px 0;position:sticky;top:70px}
+@media(max-width:1000px){.step-nav{display:none}}
+.sn-header{padding:8px 16px 14px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sn-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4)}
+.sn-scenario{font-size:12px;font-weight:700;color:var(--ink);margin-top:3px}
+.sn-item{display:flex;align-items:flex-start;gap:10px;padding:8px 16px;transition:background .15s;cursor:default}
+.sn-item.active{background:var(--rose-lt)}
+.sn-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--g100);font-size:11px;font-weight:700;color:var(--ink-4);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.sn-item.active .sn-dot{border-color:var(--rose);background:var(--rose);color:#fff}
+.sn-item.done .sn-dot{border-color:var(--done);background:var(--done);color:#fff;font-size:10px}
+.sn-label{font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.3}
+.sn-item.active .sn-label{color:var(--rose-dk);font-weight:700}
+.sn-item.done .sn-label{color:var(--done)}
+.sn-choice{font-size:11px;color:var(--ink-4);margin-top:2px;line-height:1.35;font-style:italic}
+.sn-item.done .sn-choice{color:var(--done)}
+
+/* Mobile step strip */
+.step-strip{display:none;background:var(--white);border-bottom:1.5px solid var(--border);padding:12px 18px;overflow-x:auto}
+@media(max-width:1000px){.step-strip{display:flex;align-items:center;gap:0;position:sticky;top:52px;z-index:100}}
+.ss-item{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;min-width:60px;position:relative}
+.ss-item:not(:last-child)::after{content:'';position:absolute;top:13px;left:calc(50% + 15px);width:calc(100% - 30px);height:2px;background:var(--border)}
+.ss-item.done:not(:last-child)::after{background:var(--done)}
+.ss-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--g100);font-size:11px;font-weight:700;color:var(--ink-4);display:flex;align-items:center;justify-content:center;z-index:1;position:relative;transition:all .2s}
+.ss-item.active .ss-dot{border-color:var(--rose);background:var(--rose);color:#fff}
+.ss-item.done .ss-dot{border-color:var(--done);background:var(--done);color:#fff;font-size:9px}
+.ss-label{font-size:9px;color:var(--ink-4);font-weight:600;text-align:center;white-space:nowrap}
+
+/* Center: Step card */
+.step-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.sc-head{background:var(--rose-dk);padding:16px 20px}
+.sc-head-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rose-mid);margin-bottom:4px}
+.sc-head-title{font-size:17px;font-weight:900;color:#fff;line-height:1.2}
+.sc-head-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;line-height:1.5}
+.sc-body{padding:18px 20px}
+.sc-instr{font-size:13px;color:var(--ink-2);margin-bottom:16px;line-height:1.65;background:var(--rose-lt);border-radius:var(--r-sm);border-left:3px solid var(--rose);padding:10px 13px}
+.sc-instr strong{color:var(--ink)}
+
+/* Option cards */
+.opts-list{display:flex;flex-direction:column;gap:9px}
+.opt{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:13px 16px;cursor:pointer;transition:all .18s;background:var(--white);display:flex;align-items:flex-start;gap:12px}
+.opt:hover:not(.locked){border-color:var(--rose);box-shadow:0 2px 10px rgba(190,24,93,.1);transform:translateX(2px)}
+.opt:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.opt.locked{pointer-events:none;cursor:default}
+.opt.chosen-best{border-color:var(--strong-c);background:var(--strong-bg)}
+.opt.chosen-ok{border-color:var(--ok-c);background:var(--ok-bg)}
+.opt.dim{opacity:.38}
+.opt-marker{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:var(--g100);font-size:11px;font-weight:800;color:var(--ink-4);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .18s}
+.opt:hover:not(.locked) .opt-marker{border-color:var(--rose);background:var(--rose-lt);color:var(--rose)}
+.opt.chosen-best .opt-marker{border-color:var(--strong-c);background:var(--strong-c);color:#fff}
+.opt.chosen-ok  .opt-marker{border-color:var(--ok-c);background:var(--ok-c);color:#fff}
+.opt-content{flex:1}
+.opt-text{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4}
+.opt-desc{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.opt.chosen-best .opt-text,.opt.chosen-best .opt-desc{color:var(--strong-c)}
+.opt.chosen-ok  .opt-text,.opt.chosen-ok  .opt-desc{color:var(--ok-c)}
+
+/* Feedback */
+.fb-card{background:var(--white);border-radius:var(--r);border:2px solid;box-shadow:var(--sh);overflow:hidden;display:none;animation:slideIn .25s ease}
+.fb-card.show{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fb-card.strong{border-color:var(--strong-bdr)}
+.fb-card.ok{border-color:var(--ok-bdr)}
+.fb-card.neutral{border-color:var(--border)}
+.fb-top{display:flex;align-items:center;gap:10px;padding:12px 18px}
+.strong .fb-top{background:var(--strong-bg)}.ok .fb-top{background:var(--ok-bg)}.neutral .fb-top{background:var(--g50)}
+.fb-icon{font-size:20px;flex-shrink:0}
+.fb-verdict{font-size:14px;font-weight:800;color:var(--ink)}
+.fb-body{padding:12px 18px;background:var(--white);font-size:13px;color:var(--ink-2);line-height:1.7}
+.fb-body strong{color:var(--ink)}
+.btn-next{display:block;width:100%;margin-top:12px;padding:11px;background:var(--rose-dk);color:#fff;font-size:13px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.btn-next:hover{background:var(--rose);transform:translateY(-1px)}
+
+/* Right: Live plan summary */
+.plan-panel{background:var(--white);border-radius:var(--r);border:2px solid var(--rose-mid);box-shadow:var(--sh-lg);overflow:hidden;position:sticky;top:70px}
+@media(max-width:680px){.plan-panel{position:static;margin-top:14px}}
+.pp-head{background:var(--rose-dk);padding:12px 16px;display:flex;align-items:center;gap:8px}
+.pp-head-title{font-size:12px;font-weight:700;color:#fff;letter-spacing:.02em;flex:1}
+.pp-progress{font-size:11px;color:rgba(255,255,255,.55)}
+.pp-body{padding:14px 16px}
+.pp-row{border-bottom:1px solid var(--border);padding:9px 0;display:flex;flex-direction:column;gap:2px}
+.pp-row:last-child{border-bottom:none}
+.pp-row-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4)}
+.pp-row-val{font-size:12px;font-weight:600;color:var(--ink-4);font-style:italic;min-height:18px;transition:color .2s,font-style .2s}
+.pp-row-val.filled{color:var(--ink);font-style:normal;font-weight:700}
+.pp-row-val.filled.best{color:var(--strong-c)}
+.pp-row-val.filled.ok{color:var(--ok-c)}
+.pp-footer{padding:10px 16px;background:var(--g50);border-top:1px solid var(--border);font-size:11px;color:var(--ink-4);line-height:1.55}
+
+/* ═════ FINAL ═════ */
+.final-page{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+.final-top{background:var(--rose-dk);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--sh-lg);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ft-icon{font-size:36px;flex-shrink:0}
+.ft-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--rose-mid);margin-bottom:5px}
+.ft-title{font-size:20px;font-weight:900;color:#fff;line-height:1.2}
+.ft-sub{font-size:13px;color:rgba(255,255,255,.5);margin-top:3px}
+
+.plan-output{background:var(--white);border-radius:var(--r);border:2px solid var(--border);box-shadow:var(--sh-lg);overflow:hidden;margin-bottom:20px}
+.po-head{background:var(--ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.po-head-title{font-size:13px;font-weight:700;color:#fff}
+.btn-copy{padding:7px 16px;background:var(--rose);color:#fff;font-size:12px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.btn-copy:hover{background:var(--rose-dk)}
+
+.po-section{border-bottom:1px solid var(--border)}
+.po-section:last-child{border-bottom:none}
+.pos-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);padding:10px 20px 0}
+.pos-value{font-size:14px;font-weight:700;color:var(--ink);padding:3px 20px 12px;line-height:1.5}
+.pos-value.highlight{color:var(--rose-dk)}
+
+.po-scenario-bar{background:var(--rose-dk);padding:14px 20px;display:flex;align-items:center;gap:10px}
+.psb-emoji{font-size:20px;flex-shrink:0}
+.psb-name{font-size:14px;font-weight:800;color:#fff}
+.psb-desc{font-size:12px;color:rgba(255,255,255,.5);margin-top:1px}
+
+.po-quality{background:var(--done-lt);border-top:2px solid var(--done);padding:14px 20px;font-size:13px;color:var(--done);line-height:1.6}
+.po-quality strong{color:var(--ink)}
+
+.principle-box{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);padding:18px 20px;margin-bottom:20px}
+.pb-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.pb-text{font-size:13px;color:var(--ink-2);line-height:1.75}
+.pb-text strong{color:var(--ink)}
+
+.btn-reset{display:block;width:100%;padding:13px;background:var(--rose);color:#fff;font-size:14px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.btn-reset:hover{background:var(--rose-dk);box-shadow:0 4px 16px rgba(159,18,57,.3);transform:translateY(-1px)}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="banner">
+  <span class="nav-uni">Nexford University</span>
+  <div class="nav-r">
+    <span class="nav-course">MKT3252 · Module 3</span>
+    <span class="nav-badge">Section 3</span>
+  </div>
+</nav>
+
+<!-- ═════════════ INTRO ═════════════ -->
+<div class="screen on" id="screen-intro">
+  <div class="intro-page" role="main">
+    <div class="intro-header">
+      <div class="ih-label">Practice Activity · Section 3</div>
+      <div class="ih-h1">Content <mark>Planning Studio</mark></div>
+      <div class="ih-desc">Act as a content strategist. Choose a business scenario and work through a 7-step content planning process — from selecting a content pillar to choosing a performance indicator. Build a complete, audience-centred content plan.</div>
+    </div>
+
+    <div class="steps-preview" aria-label="Seven planning steps">
+      <div class="sp-cell"><div class="sp-num">1</div><div class="sp-label">Content Pillar</div></div>
+      <div class="sp-cell"><div class="sp-num">2</div><div class="sp-label">Audience Question</div></div>
+      <div class="sp-cell"><div class="sp-num">3</div><div class="sp-label">Content Format</div></div>
+      <div class="sp-cell"><div class="sp-num">4</div><div class="sp-label">Content Element</div></div>
+      <div class="sp-cell"><div class="sp-num">5</div><div class="sp-label">AI Support</div></div>
+      <div class="sp-cell"><div class="sp-num">6</div><div class="sp-label">Repurpose</div></div>
+      <div class="sp-cell"><div class="sp-num">7</div><div class="sp-label">Metric</div></div>
+    </div>
+
+    <div class="sc-heading">Select your business scenario</div>
+    <div class="sc-grid" role="group" aria-label="Business scenario selection">
+      <div class="sc-card" id="sc-pm" tabindex="0" role="button" aria-label="Scenario: Project Management Software">
+        <span class="sc-emoji">📋</span>
+        <div class="sc-badge">Scenario A</div>
+        <div class="sc-name">Project Management Software</div>
+        <div class="sc-desc">B2B software company helping teams plan, track, and deliver projects efficiently</div>
+        <div class="sc-tick" aria-hidden="true">✓</div>
+      </div>
+      <div class="sc-card" id="sc-learn" tabindex="0" role="button" aria-label="Scenario: Online Learning Platform">
+        <span class="sc-emoji">🎓</span>
+        <div class="sc-badge">Scenario B</div>
+        <div class="sc-name">Online Learning Platform</div>
+        <div class="sc-desc">E-learning platform offering professional development and skills-based courses</div>
+        <div class="sc-tick" aria-hidden="true">✓</div>
+      </div>
+      <div class="sc-card" id="sc-fitness" tabindex="0" role="button" aria-label="Scenario: Fitness Application">
+        <span class="sc-emoji">🏃</span>
+        <div class="sc-badge">Scenario C</div>
+        <div class="sc-name">Fitness Application</div>
+        <div class="sc-desc">Consumer app helping people build and maintain healthy fitness habits over time</div>
+        <div class="sc-tick" aria-hidden="true">✓</div>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start" disabled>Start planning →</button>
+  </div>
+</div>
+
+<!-- ═════════════ ACTIVITY ═════════════ -->
+<div class="screen" id="screen-activity">
+
+  <!-- Mobile step strip -->
+  <div class="step-strip" id="step-strip" role="list" aria-label="Planning steps"></div>
+
+  <div class="act-page">
+
+    <!-- Left: Step navigator -->
+    <aside class="step-nav" id="step-nav" aria-label="Step navigator">
+      <div class="sn-header">
+        <div class="sn-h">Content Plan</div>
+        <div class="sn-scenario" id="sn-scenario"></div>
+      </div>
+      <div id="sn-items"></div>
+    </aside>
+
+    <!-- Center: Current step -->
+    <div>
+      <div class="step-card" id="step-card">
+        <div class="sc-head">
+          <div class="sc-head-label" id="step-label">Step 1 of 7</div>
+          <div class="sc-head-title" id="step-title"></div>
+          <div class="sc-head-sub" id="step-sub"></div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-instr" id="step-instr" aria-live="polite"></div>
+          <div class="opts-list" id="opts-list" role="group" aria-label="Options"></div>
+        </div>
+      </div>
+      <div class="fb-card" id="fb-card" role="alert" aria-live="polite">
+        <div class="fb-top">
+          <div class="fb-icon" id="fb-icon"></div>
+          <div class="fb-verdict" id="fb-verdict"></div>
+        </div>
+        <div class="fb-body" id="fb-body"></div>
+      </div>
+    </div>
+
+    <!-- Right: Live plan summary -->
+    <aside class="plan-panel" aria-label="Live content plan summary">
+      <div class="pp-head">
+        <span class="pp-head-title">Content Plan Summary</span>
+        <span class="pp-progress" id="pp-progress">0 / 7</span>
+      </div>
+      <div class="pp-body" id="pp-body"></div>
+      <div class="pp-footer">Selections appear here as you plan. The plan updates after every decision.</div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- ═════════════ FINAL ═════════════ -->
+<div class="screen" id="screen-final">
+  <div class="final-page" role="main">
+    <div class="final-top">
+      <div class="ft-icon" aria-hidden="true">📝</div>
+      <div>
+        <div class="ft-label">Planning complete</div>
+        <div class="ft-title">Your Content Plan</div>
+        <div class="ft-sub">All seven planning decisions are connected. Review and copy your plan below.</div>
+      </div>
+    </div>
+
+    <div class="plan-output">
+      <div class="po-head">
+        <span class="po-head-title" id="po-title">Content Plan</span>
+        <button class="btn-copy" id="btn-copy">Copy plan ↗</button>
+      </div>
+      <div id="po-content"></div>
+    </div>
+
+    <div class="principle-box">
+      <div class="pb-label">The repeatable content system</div>
+      <div class="pb-text">
+        Successful content creation follows a structured process rather than relying on random ideas. When every decision — from the <strong>content pillar</strong> to the <strong>performance indicator</strong> — connects back to the audience question, the content earns attention because it is designed around what the audience actually needs. <strong>AI accelerates parts of this process, but human judgment determines whether the content is genuinely useful, accurate, and aligned to the brand.</strong> A repeatable system makes it possible to plan, produce, and improve content consistently — not just occasionally.
+      </div>
+    </div>
+
+    <button class="btn-reset" id="btn-reset">Reset and plan again →</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const SCENARIOS = {
+  pm: {
+    id:'pm', label:'Project Management Software', emoji:'📋',
+    tagline:'B2B software helping teams plan, track, and deliver projects',
+    pillars:[
+      { label:'Team Productivity',
+        qs:[
+          {t:'How do I keep my team aligned when working across different time zones?', type:'howto', obj:'awareness'},
+          {t:'What are the best ways to prioritise tasks when everything feels urgent?', type:'howto', obj:'awareness'},
+          {t:'Why do so many team projects fall behind schedule?', type:'explain', obj:'awareness'},
+          {t:'Should I use daily stand-ups or weekly check-ins for my team?', type:'decide', obj:'trust'}
+        ]
+      },
+      { label:'Software Adoption',
+        qs:[
+          {t:'How do I get my team to actually use a new tool after rollout?', type:'howto', obj:'trust'},
+          {t:'What are the most common reasons software rollouts fail?', type:'explain', obj:'awareness'},
+          {t:'Which approach works better — a top-down rollout or a team-led pilot?', type:'decide', obj:'trust'},
+          {t:'How did one company increase software adoption from 30% to 90% in three months?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Remote Work',
+        qs:[
+          {t:'How do I build trust with team members I have never met in person?', type:'howto', obj:'trust'},
+          {t:'Why does remote work often lead to communication breakdowns?', type:'explain', obj:'awareness'},
+          {t:'Which tools does a distributed team actually need to work well together?', type:'decide', obj:'awareness'},
+          {t:'How did a fully remote company improve team performance after struggling for months?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Project Delivery',
+        qs:[
+          {t:'How do I manage scope creep before it derails a project?', type:'howto', obj:'awareness'},
+          {t:'What makes some project managers consistently more effective than others?', type:'explain', obj:'awareness'},
+          {t:'Should I use Agile or Waterfall for my next project?', type:'decide', obj:'trust'},
+          {t:'How did a team deliver a complex project on time despite losing two key members?', type:'prove', obj:'trust'}
+        ]
+      }
+    ]
+  },
+  learn: {
+    id:'learn', label:'Online Learning Platform', emoji:'🎓',
+    tagline:'E-learning platform offering professional development and skills courses',
+    pillars:[
+      { label:'Skill Development',
+        qs:[
+          {t:'How do I identify which skills are most valuable to develop right now?', type:'howto', obj:'awareness'},
+          {t:'What is the fastest way to build a new technical skill from scratch?', type:'howto', obj:'awareness'},
+          {t:'Why do most people give up on learning new skills before seeing results?', type:'explain', obj:'awareness'},
+          {t:'Which is more effective — short daily practice or longer weekend sessions?', type:'decide', obj:'trust'}
+        ]
+      },
+      { label:'Career Growth',
+        qs:[
+          {t:'How do I position myself for a promotion when there is no direct path?', type:'howto', obj:'trust'},
+          {t:'What skills actually lead to career advancement today?', type:'explain', obj:'awareness'},
+          {t:'Should I build deep expertise in one area or develop a broader skill set?', type:'decide', obj:'trust'},
+          {t:'How did a professional successfully pivot careers using online learning?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Learning Motivation',
+        qs:[
+          {t:'How do I stay consistent with online learning when life gets busy?', type:'howto', obj:'awareness'},
+          {t:'Why do so many online learners start courses but never finish them?', type:'explain', obj:'awareness'},
+          {t:'What habits separate people who complete online courses from those who drop out?', type:'explain', obj:'trust'},
+          {t:'How did a full-time professional complete a certification while working 50 hours a week?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Credentials and Certification',
+        qs:[
+          {t:'How do I know whether a certification is worth the time and investment?', type:'decide', obj:'trust'},
+          {t:'What do employers actually look for when evaluating professional certifications?', type:'explain', obj:'awareness'},
+          {t:'Which path is better for data analysts — a broad certification or a specialised one?', type:'decide', obj:'trust'},
+          {t:'How did earning one certification lead to a significant salary increase for a professional?', type:'prove', obj:'trust'}
+        ]
+      }
+    ]
+  },
+  fitness: {
+    id:'fitness', label:'Fitness Application', emoji:'🏃',
+    tagline:'Consumer app helping people build and maintain healthy fitness habits',
+    pillars:[
+      { label:'Building Healthy Habits',
+        qs:[
+          {t:'How do I build a workout routine I can actually stick to long-term?', type:'howto', obj:'awareness'},
+          {t:'What makes fitness habits last when most routines fail within a month?', type:'explain', obj:'awareness'},
+          {t:'Should I exercise in the morning or evening for the best results?', type:'decide', obj:'awareness'},
+          {t:'How did someone go from no exercise habit to running three times a week in 60 days?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Nutrition and Recovery',
+        qs:[
+          {t:'How do I eat well for fitness without following a complicated meal plan?', type:'howto', obj:'awareness'},
+          {t:'Why is recovery just as important as training itself?', type:'explain', obj:'awareness'},
+          {t:'What should I eat before and after a workout for the best results?', type:'howto', obj:'awareness'},
+          {t:'Should I use supplements to support my fitness goals, or is food enough?', type:'decide', obj:'trust'}
+        ]
+      },
+      { label:'Staying Motivated',
+        qs:[
+          {t:'How do I get back on track after missing two or more weeks of exercise?', type:'howto', obj:'awareness'},
+          {t:'Why does motivation tend to drop off after the first few weeks of a new routine?', type:'explain', obj:'awareness'},
+          {t:'Which approach keeps people more motivated — tracking metrics or focusing on how they feel?', type:'decide', obj:'trust'},
+          {t:'How did a busy parent maintain a consistent fitness routine for an entire year?', type:'prove', obj:'trust'}
+        ]
+      },
+      { label:'Progress and Tracking',
+        qs:[
+          {t:'How do I measure fitness progress beyond just the number on a scale?', type:'howto', obj:'awareness'},
+          {t:'What metrics actually matter for tracking long-term fitness improvement?', type:'explain', obj:'awareness'},
+          {t:'Should I use a fitness app, a journal, or both to track my progress?', type:'decide', obj:'awareness'},
+          {t:'How did tracking the right metrics help one person finally break through a fitness plateau?', type:'prove', obj:'trust'}
+        ]
+      }
+    ]
+  }
+};
+
+// Format definitions with best-fit question types
+const FORMATS = [
+  {key:'blog',  label:'Blog article',     desc:'A written piece published on the brand\'s website or blog',       best:['explain','howto']},
+  {key:'video', label:'Explainer video',  desc:'A short video that explains a concept, process, or idea',          best:['howto','explain']},
+  {key:'guide', label:'Guide',            desc:'A longer, in-depth resource covering a topic comprehensively',     best:['decide','howto']},
+  {key:'case',  label:'Case study',       desc:'A documented real example showing process and measurable outcomes', best:['prove','decide']},
+  {key:'check', label:'Checklist',        desc:'A structured list of actionable steps for completing a task',      best:['howto']},
+  {key:'test',  label:'Testimonial',      desc:'A real customer experience or success story in their own words',   best:['prove']},
+  {key:'faq',   label:'FAQ',              desc:'A set of clear answers to commonly asked audience questions',      best:['decide','explain']}
+];
+
+const FORMAT_FB = {
+  howto:{
+    blog: 'Good choice. A blog article can walk through a how-to process in a readable, structured way. It works well when the steps benefit from explanation and context alongside each instruction.',
+    video:'Strong choice. An explainer video is highly effective for how-to questions because it can demonstrate a process visually — especially when the steps are sequential or require seeing the action rather than reading about it.',
+    guide:'Strong choice. A guide is an excellent format for detailed how-to questions because it provides enough space to cover each step thoroughly, explain the reasoning behind each decision, and anticipate follow-up questions.',
+    case: 'This format can work alongside a how-to, but it is primarily designed to prove outcomes rather than instruct. A case study shows what someone did and what happened — not how the audience can do it themselves. Consider combining it with a guide or checklist.',
+    check:'Strong choice. A checklist is one of the best formats for how-to questions because it gives the audience a clear, step-by-step structure they can follow and return to. It is practical, scannable, and directly actionable.',
+    test: 'A testimonial is less suited to how-to questions because it documents someone else\'s experience rather than guiding the audience through a process. It is most powerful when the audience needs proof, not instruction.',
+    faq:  'FAQs are useful for answering discrete questions, but they are less effective as a primary format for detailed how-to guidance. They work better as a supplement to a guide or checklist.'
+  },
+  explain:{
+    blog: 'Strong choice. A blog article is one of the most effective formats for explanation questions because it allows for structured reasoning, context, and progressive clarity. A well-written blog post can break down a complex idea into sections that build understanding step by step.',
+    video:'Strong choice. An explainer video is particularly effective when an idea is easier to show than to describe — or when the audience prefers listening and watching over reading. Animation or visual aids can make abstract concepts tangible.',
+    guide:'Good choice. A guide can provide thorough explanation, but it is better suited to topics that require a structured learning path. For a single focused explanation question, a blog article or video may deliver the answer more efficiently.',
+    case: 'A case study demonstrates outcomes rather than explaining concepts. It is most effective when the audience needs proof, not understanding. For an explanation question, the audience needs concepts unpacked — which a blog article or video does more directly.',
+    check:'Checklists are structured for action, not explanation. They tell the audience what to do, not why something works. An explanation question calls for a format that can build reasoning and develop understanding.',
+    test: 'A testimonial reflects personal experience rather than structured explanation. It is more persuasive than instructive. For explanation questions, the audience needs a format that builds conceptual understanding.',
+    faq:  'Good choice. A FAQ format works well when the explanation can be delivered concisely in response to a specific question. It is particularly effective when the audience already knows what they are asking and just needs a clear, direct answer.'
+  },
+  decide:{
+    blog: 'Good choice. A blog article can explore a decision-making question and present different perspectives. It works best when the comparison is open-ended rather than structured — and when the audience benefits from reading through reasoning rather than scanning a comparison table.',
+    video:'A video can introduce a decision topic engagingly, but it is harder to structure as a comparison tool than a guide or FAQ. For decision questions, the audience typically needs to weigh information — which written formats support better.',
+    guide:'Strong choice. A guide is the strongest format for decision questions because it can systematically walk the audience through the factors, trade-offs, and considerations that lead to an informed choice. A well-structured decision guide respects that the audience needs reasoning, not just a recommendation.',
+    case: 'Good choice. A case study can support a decision by showing how a real person or organisation navigated the same choice. Seeing what worked in practice is often more persuasive than abstract reasoning — especially for cautious or risk-aware audiences.',
+    check:'A checklist is useful after a decision is made, not during it. It helps the audience act on a choice, not make one. For decision questions, the audience needs comparison and reasoning, not a task list.',
+    test: 'A testimonial is most useful as supporting evidence once a decision has been nearly made. On its own, it does not give the audience the structured comparison they need to evaluate options logically.',
+    faq:  'Strong choice. A FAQ is effective for decision questions when the audience has specific concerns or objections they want addressed before choosing. FAQ-style decision content respects the audience\'s time while systematically removing the barriers to commitment.'
+  },
+  prove:{
+    blog: 'Good choice. A blog article can tell a compelling story or present evidence, but it lacks the structured proof that a case study or testimonial provides. A well-written narrative blog with specific outcomes and real details can still be highly persuasive.',
+    video:'A video can bring a story to life visually, but without the structured evidence of a case study or the authenticity of a testimonial, it may feel more like a promotional piece. It works best as a companion format rather than the primary proof vehicle.',
+    guide:'A guide is primarily designed to instruct rather than prove. For questions that require evidence — showing that something works — a case study or testimonial will build more credibility than a guide.',
+    case: 'Strong choice. A case study is the strongest format for evidence-based questions because it documents a real situation, shows the challenge, the approach, and the measurable outcome. It gives the audience concrete proof that the concept works — not just a claim that it might.',
+    check:'A checklist is an action format, not a proof format. For questions where the audience needs to see evidence that something works, a case study or testimonial will be far more convincing.',
+    test: 'Strong choice. A testimonial is highly effective when the audience needs to see that real people have experienced the result they are hoping for. A well-structured testimonial creates emotional connection and social proof simultaneously — often the most persuasive combination for sceptical audiences.',
+    faq:  'FAQs answer questions rather than prove outcomes. They are more useful for reducing specific objections than for demonstrating that a solution works through real evidence.'
+  }
+};
+
+const ELEMENTS = [
+  {key:'example', label:'Practical example', desc:'A real situation showing how the concept applies in context',
+   fb:'<strong>Strong addition.</strong> Practical examples are one of the most powerful ways content earns attention. When the audience can see a concept applied to a recognisable situation, abstract ideas become concrete and actionable. Examples move content from interesting to immediately useful — which is the difference between content people bookmark and content people use.'},
+  {key:'evidence', label:'Relevant evidence', desc:'Data, research, or verified facts that support the content\'s claims',
+   fb:'<strong>Strong addition.</strong> Relevant evidence — from research, data, or verified sources — gives the audience a reason to trust the content\'s conclusions. Evidence separates authoritative content from opinion, and it is particularly valuable when the audience is making decisions or evaluating options where accuracy matters.'},
+  {key:'experience', label:'Real-world experience', desc:'First-hand knowledge from practitioners, team members, or customers',
+   fb:'<strong>Strong addition.</strong> Real-world experience gives content a quality that neither AI nor research databases can replicate — the judgment that comes from having done the thing. Sharing knowledge gained through direct experience builds trust, demonstrates genuine expertise, and gives the audience insight they cannot get anywhere else.'},
+  {key:'explanation', label:'Clear explanation', desc:'Breaking complex ideas into simple, logical, accessible steps',
+   fb:'<strong>Strong addition.</strong> Clear explanation is what transforms information into understanding. Content that explains well — using plain language, logical structure, and helpful comparisons — respects the audience\'s time and intelligence. Many content pieces fail not because the information is wrong but because the explanation is unclear.'},
+  {key:'perspective', label:'Distinct perspective', desc:'An original or considered point of view that adds new insight',
+   fb:'<strong>Strong addition.</strong> A distinct perspective is what makes content worth sharing. When a brand takes a clear, considered position on a topic — rather than repeating what everyone already says — it gives the audience something to engage with, challenge, or advocate for. Original perspectives are also the starting point for earned media: coverage, citations, and discussion that the brand does not pay for.'}
+];
+
+const AI_SUPPORT = [
+  {key:'research', label:'Research support', desc:'AI identifies background information, summarises sources, and surfaces relevant topics',
+   fb:'<strong>Good use of AI.</strong> Using AI for research can significantly reduce the time spent finding background information and identifying angles worth exploring. However, human judgment is still required to verify the accuracy of sources, assess their credibility, and decide which information is actually relevant to the specific audience question. AI finds; humans evaluate.'},
+  {key:'outline', label:'Outline creation', desc:'AI generates a content structure and organises the flow of information',
+   fb:'<strong>Good use of AI.</strong> An AI-generated outline can give the content a logical starting structure and help identify gaps or missing steps. It works best as a starting point rather than a final plan — human judgment is needed to ensure the structure genuinely serves the audience\'s question, not just a generic template that happens to fit.'},
+  {key:'summary', label:'Summarising content', desc:'AI condenses existing content into key points or shorter formats',
+   fb:'<strong>Good use of AI.</strong> AI can produce summaries quickly and efficiently — useful for creating newsletter versions, social snippets, or condensed guides from longer pieces. Human review is essential to check that the summary captures the right emphasis, preserves the original meaning, and maintains the brand\'s voice and tone.'},
+  {key:'draft', label:'Draft development', desc:'AI produces an initial draft for human review, editing, and refinement',
+   fb:'<strong>Good use of AI.</strong> A draft developed with AI support can accelerate the early stage of content creation and overcome the blank-page problem. The key principle is that AI produces a starting point — human judgment is responsible for verifying all claims, adding genuine insight and experience, protecting brand voice, and deciding whether the final content is truly useful to the audience it is meant to serve.'}
+];
+
+const REPURPOSE = {
+  blog:  ['Social media posts', 'Email newsletter feature', 'Infographic', 'Short video summary'],
+  video: ['Social media clips', 'Blog article or transcript', 'Email newsletter feature', 'Infographic'],
+  guide: ['Email newsletter series', 'Social media posts', 'Blog article summary', 'Infographic'],
+  case:  ['Social media posts', 'Blog article', 'Email newsletter feature', 'Short video or testimonial clip'],
+  check: ['Social media posts', 'Blog article', 'Email newsletter', 'Infographic'],
+  test:  ['Social media posts', 'Blog article', 'Email newsletter feature', 'Short video clip'],
+  faq:   ['Social media posts', 'Blog article', 'Email newsletter', 'Infographic']
+};
+
+const REPURPOSE_FB = {
+  blog: {
+    'Social media posts':       'Strong choice. Blog articles contain multiple ideas, examples, and insights that can each become an individual social media post. A single 1,000-word article could generate five or more posts — each testing a different angle, quote, or takeaway with the audience.',
+    'Email newsletter feature': 'Strong choice. A blog article can be repurposed as an email newsletter feature by summarising the key insight and linking to the full piece. This drives traffic back to owned channels while giving email subscribers a reason to engage.',
+    'Infographic':              'Good choice. A blog article can be distilled into an infographic that visualises the key points, data, or process. This works particularly well for explanation and how-to content where a visual structure adds clarity that text alone cannot provide.',
+    'Short video summary':      'Good choice. A blog article can be adapted into a short video that delivers the key insight in a more accessible and shareable format — reaching audiences who prefer to watch rather than read.'
+  },
+  video: {
+    'Social media clips':            'Strong choice. A longer explainer video can be broken into short social media clips — each highlighting a specific point, example, or takeaway. Short-form video is one of the most engaging content formats across social platforms.',
+    'Blog article or transcript':    'Strong choice. A video transcript edited into a blog article extends the content\'s reach to audiences who prefer reading, and it also makes the content indexable by search engines — increasing discoverability over time.',
+    'Email newsletter feature':      'Good choice. A short video or summary of the video\'s key insight can be featured in an email newsletter, with a link through to the full content. This gives email subscribers a reason to engage while driving views.',
+    'Infographic':                   'Good choice. The key points or steps from an explainer video can be translated into an infographic — useful for audiences who want to reference the content quickly without rewatching the full video.'
+  },
+  guide: {
+    'Email newsletter series':  'Strong choice. A comprehensive guide contains enough content to become a multi-part email series, delivering one section at a time to subscribers. This format keeps audiences engaged over multiple touchpoints and reinforces the brand as a trusted source over time.',
+    'Social media posts':       'Strong choice. Each section, tip, or insight in a guide can become an individual social media post — giving the guide a long afterlife of social content without requiring additional production effort.',
+    'Blog article summary':     'Good choice. A condensed version of the guide published as a blog article gives the audience a preview and builds organic search traffic. The full guide can then function as a gated or premium asset.',
+    'Infographic':              'Good choice. The structure, framework, or key steps from a guide can be turned into an infographic — making the content easier to scan, share, and reference at a glance.'
+  },
+  case: {
+    'Social media posts':                 'Strong choice. A case study contains multiple compelling elements — the challenge, the approach, and the outcome — that can each be shared as a standalone social post. Results and before-and-after comparisons tend to perform especially well on social channels.',
+    'Blog article':                       'Strong choice. A case study narrative can be adapted into a blog article that reads as a story rather than a formal report — making the evidence more accessible and shareable while preserving the core proof.',
+    'Email newsletter feature':           'Good choice. A case study summary featured in an email newsletter draws attention to a real result, builds credibility, and links back to the full case study for readers who want the complete detail.',
+    'Short video or testimonial clip':    'Good choice. The subject of a case study can be filmed sharing their experience in their own words — creating a video testimonial that brings the outcome to life in a more personal and emotionally engaging format.'
+  },
+  check: {
+    'Social media posts': 'Strong choice. Individual steps or tips from a checklist can each become a social media post, turning a single piece of content into a series of practical, actionable updates that the audience can save, share, or return to.',
+    'Blog article':       'Strong choice. A checklist can be embedded in a longer blog article that provides the reasoning behind each step — giving the audience both the quick-reference tool and the deeper understanding of why each item matters.',
+    'Email newsletter':   'Good choice. A checklist is a natural fit for an email newsletter format because it is compact, scannable, and immediately useful. Subscribers appreciate practical content they can act on without significant reading time.',
+    'Infographic':        'Strong choice. A checklist translates directly into an infographic — making it visually engaging, easy to scan, and highly shareable. Visual checklists are among the most frequently saved and reposted content formats on social platforms.'
+  },
+  test: {
+    'Social media posts':           'Strong choice. A key quote or outcome from a testimonial can be shared as a social media post — providing social proof in a format that is quick to consume and easy to engage with. Real words from real customers are highly credible on social channels.',
+    'Blog article':                 'Good choice. A testimonial can be expanded into a longer blog article that tells the full story — the context, the challenge, the solution, and the outcome — giving the audience a more complete and persuasive account.',
+    'Email newsletter feature':     'Strong choice. A testimonial featured in an email newsletter delivers social proof directly to subscribers at a point when they may be actively evaluating the product or service. Brief, specific testimonials perform particularly well in email.',
+    'Short video clip':             'Strong choice. A testimonial filmed as a short video clip is one of the most persuasive content formats available — combining authentic human voice with a specific, real outcome. Short clips are also highly shareable across both social and email channels.'
+  },
+  faq: {
+    'Social media posts': 'Strong choice. Individual FAQ questions and answers can become standalone social media posts — giving the brand a stream of practical, question-based content that directly addresses what the audience is already asking.',
+    'Blog article':       'Strong choice. A FAQ can be expanded into a blog article that provides more depth and context for each question — making the content more discoverable through search while giving the audience richer, more useful answers.',
+    'Email newsletter':   'Good choice. A selection of the most relevant FAQ items can be featured in an email newsletter as quick-reference content — useful for audiences who are actively considering the product and want key questions answered concisely.',
+    'Infographic':        'Good choice. A visual FAQ infographic presents the most common questions and concise answers in a format that is easy to scan and share — particularly effective when the questions follow a logical sequence or process.'
+  }
+};
+
+const METRICS = [
+  {key:'traffic',    label:'Organic traffic',      desc:'Visitors arriving through search engine results',                    best:['awareness']},
+  {key:'time',       label:'Time on page',          desc:'How long visitors spend engaging with the content',                  best:['awareness','trust']},
+  {key:'returning',  label:'Returning visitors',    desc:'Audiences who come back to consume more content',                    best:['trust']},
+  {key:'email',      label:'Email subscriptions',   desc:'Visitors who choose to receive future communications',               best:['trust']},
+  {key:'leads',      label:'Leads generated',       desc:'Contacts captured through content interactions',                     best:['trust']},
+  {key:'conversion', label:'Conversion rate',       desc:'Percentage of visitors completing a desired action',                 best:['trust']},
+  {key:'retention',  label:'Customer retention',    desc:'Continued engagement or repeat activity after purchase',             best:['trust']}
+];
+
+const METRIC_FB = {
+  awareness:{
+    traffic:    'Strong choice. Organic traffic directly measures whether awareness content is being discovered through search — one of the most valuable ways to reach new audiences at scale. Growth in organic traffic over time shows that the content is earning discoverability as a long-term asset.',
+    time:       'Strong choice. Time on page tells you whether the audience who found the content stayed to engage with it. For awareness content, sustained attention signals that the piece is genuinely useful to the audience — not just findable.',
+    returning:  'Good choice. Returning visitors show that the content has built enough interest to bring people back. This is a meaningful signal at the awareness stage, though it becomes even more useful as an indicator of trust and ongoing engagement in later content.',
+    email:      'This metric is more aligned with content focused on building longer-term audience relationships. At the awareness stage, the primary goal is reaching and attracting new audiences — email subscriptions become a stronger indicator once awareness has already been established.',
+    leads:      'Lead generation is a useful outcome, but it reflects content that moves an audience toward commercial action — which is more typical of consideration and decision content. Awareness content is designed to attract, introduce, and educate before the audience is ready to engage commercially.',
+    conversion: 'Conversion rate measures the percentage completing a desired action — which is most meaningful when content is designed to drive a specific decision. Awareness content earns its value through reach and attention, which organic traffic and time on page capture more accurately.',
+    retention:  'Customer retention measures post-purchase engagement — which is the outcome of retention-focused content. Awareness content targets people who do not yet know the brand, so retention is not a relevant indicator of its performance.'
+  },
+  trust:{
+    traffic:    'Organic traffic measures how many people found the content — which is most relevant for awareness. For trust-building content, the more important question is not how many people arrived, but whether those who arrived were persuaded, subscribed, or returned. Returning visitors, email subscriptions, or leads generated will tell you more.',
+    time:       'Good choice. Time on page shows whether trust-building content holds the audience\'s attention long enough to deliver its message. For longer formats like guides, case studies, and webinars, sustained engagement time is a meaningful signal that the content is being read and processed.',
+    returning:  'Strong choice. Returning visitors are one of the strongest signals that content is building trust. When an audience comes back for more, it shows that the content delivered enough value to create a genuine relationship — not just a single transaction of attention.',
+    email:      'Strong choice. Email subscriptions show that the audience trusts the brand enough to invite ongoing communication. Subscribing is an active choice — it signals that the content has earned a level of credibility and relevance that the audience wants to sustain over time.',
+    leads:      'Strong choice. Leads generated from trust-building content show that the audience has moved from passive interest to active engagement. When someone submits their contact details after engaging with a case study, guide, or webinar, it is a direct signal that the content has built sufficient confidence.',
+    conversion: 'Good choice. Conversion rate becomes relevant when trust-building content is directly connected to a specific action — such as a free trial, a consultation booking, or a download. It is most meaningful when there is a clear path from the content to the desired behaviour.',
+    retention:  'Customer retention is the primary indicator of content that serves existing customers — which is the focus of retention-stage content. For trust-building with new audiences, returning visitors and email subscriptions will give you a more direct signal of whether the content is working.'
+  }
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const STEP_NAMES = ['Content Pillar','Audience Question','Content Format','Content Element','AI Support','Repurpose Format','Performance Indicator'];
+const STEP_KEYS  = ['pillar','question','format','element','ai','repurpose','metric'];
+
+let state = {
+  scenario:  null,
+  pillar:    null, pillarIdx: -1,
+  question:  null, questionType: null, questionObj: null, questionIdx: -1,
+  format:    null, formatKey: null,
+  element:   null,
+  ai:        null,
+  repurpose: null,
+  metric:    null
+};
+let currentStep = 0;
+let currentOptions = [];
+let completedSteps = 0;
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Scenario cards
+  ['pm','learn','fitness'].forEach(id => {
+    const card = document.getElementById('sc-'+id);
+    const pick = () => {
+      document.querySelectorAll('.sc-card').forEach(c=>c.classList.remove('picked'));
+      card.classList.add('picked');
+      state.scenario = id;
+      document.getElementById('btn-start').disabled = false;
+    };
+    card.addEventListener('click', pick);
+    card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();} });
+  });
+  document.getElementById('btn-start').addEventListener('click', startActivity);
+  document.getElementById('btn-reset').addEventListener('click', reset);
+  document.getElementById('btn-copy').addEventListener('click', copyPlan);
+});
+
+// ─────────────────────────────────────────────
+// START
+// ─────────────────────────────────────────────
+function startActivity() {
+  if(!state.scenario) return;
+  currentStep = 0; completedSteps = 0;
+  const sc = SCENARIOS[state.scenario];
+  document.getElementById('sn-scenario').textContent = sc.label;
+  renderNav();
+  renderMobileStrip();
+  renderPlanPanel();
+  renderStep(0);
+  showScreen('screen-activity');
+}
+
+// ─────────────────────────────────────────────
+// STEP NAVIGATION RENDERS
+// ─────────────────────────────────────────────
+function renderNav() {
+  const sc = SCENARIOS[state.scenario];
+  const items = document.getElementById('sn-items');
+  items.innerHTML = STEP_NAMES.map((name,i) => {
+    const isDone = i < completedSteps;
+    const isActive = i === currentStep;
+    const val = getStateVal(i);
+    const cls = 'sn-item'+(isDone?' done':isActive?' active':'');
+    const dotContent = isDone ? '✓' : (i+1);
+    const choiceHtml = isDone && val ? '<div class="sn-choice">'+trunc(val,28)+'</div>' : '';
+    return `<div class="${cls}"><div class="sn-dot">${dotContent}</div><div><div class="sn-label">${name}</div>${choiceHtml}</div></div>`;
+  }).join('');
+}
+
+function renderMobileStrip() {
+  const strip = document.getElementById('step-strip');
+  strip.innerHTML = STEP_NAMES.map((name,i) => {
+    const isDone = i < completedSteps;
+    const isActive = i === currentStep;
+    const cls = 'ss-item'+(isDone?' done':isActive?' active':'');
+    return `<div class="${cls}" role="listitem" aria-label="Step ${i+1}: ${name}"><div class="ss-dot">${isDone?'✓':(i+1)}</div><div class="ss-label">${name.split(' ')[0]}</div></div>`;
+  }).join('');
+}
+
+function getStateVal(stepIdx) {
+  const vals = [state.pillar, state.question, getFormatLabel(), state.element, state.ai, state.repurpose, state.metric];
+  return vals[stepIdx];
+}
+function getFormatLabel() {
+  if(!state.formatKey) return null;
+  const f = FORMATS.find(f=>f.key===state.formatKey);
+  return f ? f.label : state.format;
+}
+
+function trunc(s,n){ return s&&s.length>n?s.slice(0,n-1)+'…':(s||''); }
+
+// ─────────────────────────────────────────────
+// PLAN PANEL
+// ─────────────────────────────────────────────
+function renderPlanPanel() {
+  const labels = ['Content Pillar','Audience Question','Content Format','Content Element','AI Support','Repurpose As','Metric'];
+  const keys = STEP_KEYS;
+  const body = document.getElementById('pp-body');
+  body.innerHTML = labels.map((lbl,i) => {
+    const val = getStateVal(i);
+    const filled = !!val;
+    const cls = 'pp-row-val'+(filled?' filled':'');
+    const text = filled ? trunc(val, 50) : 'Not yet selected';
+    return `<div class="pp-row"><div class="pp-row-label">${lbl}</div><div class="${cls}" id="pp-val-${i}">${text}</div></div>`;
+  }).join('');
+  document.getElementById('pp-progress').textContent = completedSteps+' / 7';
+}
+
+// ─────────────────────────────────────────────
+// RENDER STEP
+// ─────────────────────────────────────────────
+function renderStep(idx) {
+  currentStep = idx;
+  const sc = SCENARIOS[state.scenario];
+  let title='', sub='', instr='', opts=[];
+
+  if(idx===0) {
+    title = 'Step 1: Choose a content pillar';
+    sub   = 'Select the major topic your content will be built around';
+    instr = 'Content pillars are the major topics that are important to both your audience and your business. <strong>A strong content pillar connects what the audience cares about to what the brand can credibly address.</strong> Choose the pillar that is most relevant to the scenario.';
+    opts  = sc.pillars.map((p,i) => ({text:p.label, desc:'Topics related to '+p.label.toLowerCase(), key:'p'+i, neutral:true}));
+  }
+  else if(idx===1) {
+    const pillar = sc.pillars[state.pillarIdx];
+    title = 'Step 2: Choose an audience question';
+    sub   = 'Select the specific question your content will answer';
+    instr = 'Audience-centred content begins with the questions people are already asking — not with company messages. <strong>Different questions require different content approaches.</strong> Choose the question that your content will be built to answer.';
+    opts  = pillar.qs.map((q,i) => ({text:q.t, key:'q'+i, neutral:true}));
+  }
+  else if(idx===2) {
+    title = 'Step 3: Choose a content format';
+    sub   = 'Select the format that best serves this audience question';
+    instr = 'Different audience questions are best served by different content formats. <strong>The format should match the intent behind the question</strong> — whether the audience needs instruction, explanation, comparison, or proof.';
+    opts  = FORMATS.map(f => {
+      const isBest = f.best.includes(state.questionType);
+      return {text:f.label, desc:f.desc, key:f.key, best:isBest};
+    });
+  }
+  else if(idx===3) {
+    title = 'Step 4: Choose a content element that builds trust';
+    sub   = 'Select what will make this content genuinely valuable to the audience';
+    instr = 'Content earns attention when it includes something the audience cannot easily find anywhere else. <strong>Generic content is easier to ignore.</strong> Select the type of original element that will make this content specific and credible.';
+    opts  = ELEMENTS.map(e => ({text:e.label, desc:e.desc, key:e.key, neutral:true}));
+  }
+  else if(idx===4) {
+    title = 'Step 5: Choose how AI will support the process';
+    sub   = 'Select where AI adds the most value in this content workflow';
+    instr = 'AI can make content production faster, but <strong>human judgment remains responsible for verification, originality, and expertise.</strong> AI is a support tool — not the final decision maker.';
+    opts  = AI_SUPPORT.map(a => ({text:a.label, desc:a.desc, key:a.key, neutral:true}));
+  }
+  else if(idx===5) {
+    const repOpts = REPURPOSE[state.formatKey] || [];
+    title = 'Step 6: Choose a repurposed content format';
+    sub   = 'Select how this content will be adapted for a different channel';
+    instr = 'Strong content can be repurposed to reach different audiences across different channels. <strong>Repurposing works best when the new format logically follows from the original</strong> — not when content is forced into a format that doesn\'t suit it.';
+    opts  = repOpts.map((r,i) => ({text:r, key:'r'+i, neutral:true}));
+  }
+  else if(idx===6) {
+    title = 'Step 7: Choose a performance indicator';
+    sub   = 'Select the metric that best shows whether this content is working';
+    instr = 'Performance measurement should focus on whether content is helping the audience move forward — not just surface-level numbers. <strong>The best indicator aligns with the content objective</strong> behind your chosen audience question.';
+    opts  = METRICS.map(m => ({text:m.label, desc:m.desc, key:m.key, best:m.best.includes(state.questionObj)}));
+  }
+
+  document.getElementById('step-label').textContent = 'Step '+(idx+1)+' of 7';
+  document.getElementById('step-title').textContent = title;
+  document.getElementById('step-sub').textContent   = sub;
+  document.getElementById('step-instr').innerHTML   = instr;
+
+  currentOptions = opts;
+  const list = document.getElementById('opts-list');
+  list.innerHTML = opts.map((o,i) => `
+    <div class="opt" id="opt-${i}" role="button" tabindex="0" aria-label="${o.text}">
+      <div class="opt-marker" aria-hidden="true">${String.fromCharCode(65+i)}</div>
+      <div class="opt-content">
+        <div class="opt-text">${o.text}</div>
+        ${o.desc ? `<div class="opt-desc">${o.desc}</div>` : ''}
+      </div>
+    </div>`).join('');
+
+  list.querySelectorAll('.opt').forEach((el,i) => {
+    el.addEventListener('click', () => selectOpt(i));
+    el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();selectOpt(i);} });
+  });
+
+  // Hide feedback
+  const fb = document.getElementById('fb-card');
+  fb.className = 'fb-card';
+
+  renderNav();
+  renderMobileStrip();
+  document.getElementById('step-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─────────────────────────────────────────────
+// SELECT OPTION
+// ─────────────────────────────────────────────
+function selectOpt(idx) {
+  const chosen = currentOptions[idx];
+  if(!chosen) return;
+
+  // Lock & style options
+  document.querySelectorAll('.opt').forEach((el,i) => {
+    el.classList.add('locked');
+    el.removeAttribute('tabindex');
+    if(i===idx) el.classList.add(chosen.best===false ? 'chosen-ok' : 'chosen-best');
+    else el.classList.add('dim');
+  });
+
+  // Save state + get feedback
+  let fbType = 'neutral', fbIcon = '💡', fbVerdict = '', fbText = '';
+  const isBest = chosen.best !== false;
+
+  if(currentStep===0) {
+    const sc = SCENARIOS[state.scenario];
+    state.pillarIdx = idx % sc.pillars.length;
+    state.pillar    = sc.pillars[state.pillarIdx].label;
+    fbVerdict = 'Content pillar selected';
+    fbText    = `<strong>${state.pillar}</strong> is your chosen content pillar. This topic is now the foundation for every decision that follows — the audience question, content format, metric, and repurposing strategy should all connect back to this pillar. Content pillars keep a content programme focused and coherent rather than random.`;
+    fbType    = 'neutral'; fbIcon = '📌';
+  }
+  else if(currentStep===1) {
+    const sc = SCENARIOS[state.scenario];
+    const q  = sc.pillars[state.pillarIdx].qs[idx % sc.pillars[state.pillarIdx].qs.length];
+    state.question     = q.t;
+    state.questionType = q.type;
+    state.questionObj  = q.obj;
+    state.questionIdx  = idx;
+    const typeMap = {howto:'how-to', explain:'explanation', decide:'decision-support', prove:'evidence-based'};
+    fbVerdict = 'Audience question selected';
+    fbText    = `This is an <strong>${typeMap[q.type]} question</strong> — which means your content needs to ${q.type==='howto'?'instruct and guide':q.type==='explain'?'build understanding and clarity':q.type==='decide'?'help the audience compare and choose wisely':'demonstrate proof through real examples and outcomes'}. Every format and element you choose from here should serve this specific intent.`;
+    fbType    = 'neutral'; fbIcon = '❓';
+  }
+  else if(currentStep===2) {
+    state.format    = chosen.text;
+    state.formatKey = chosen.key;
+    fbType    = isBest ? 'strong' : 'ok';
+    fbIcon    = isBest ? '✓' : '↗';
+    fbVerdict = isBest ? 'Strong format choice' : 'Workable choice — see explanation';
+    fbText    = FORMAT_FB[state.questionType]?.[chosen.key] || 'This format can serve the content objective. Consider how well it delivers what the audience specifically needs — instruction, explanation, comparison, or proof.';
+  }
+  else if(currentStep===3) {
+    state.element = chosen.text;
+    const el = ELEMENTS.find(e=>e.key===chosen.key);
+    fbType    = 'strong'; fbIcon = '✓'; fbVerdict = 'Content element noted';
+    fbText    = el ? el.fb : 'This element adds genuine value to the content by giving the audience something specific and original that supports their question.';
+  }
+  else if(currentStep===4) {
+    state.ai = chosen.text;
+    const ai = AI_SUPPORT.find(a=>a.key===chosen.key);
+    fbType    = 'neutral'; fbIcon = '🤖'; fbVerdict = 'AI support role confirmed';
+    fbText    = ai ? ai.fb : 'AI provides valuable support at this stage of the content process. Human oversight remains essential to ensure quality, accuracy, and genuine usefulness.';
+  }
+  else if(currentStep===5) {
+    state.repurpose = chosen.text;
+    const repFbMap  = REPURPOSE_FB[state.formatKey] || {};
+    fbType    = 'strong'; fbIcon = '♻️'; fbVerdict = 'Repurpose format selected';
+    fbText    = repFbMap[chosen.text] || 'This repurpose format logically extends the primary content to reach a different audience segment or channel without requiring an entirely new piece of content to be created from scratch.';
+  }
+  else if(currentStep===6) {
+    state.metric = chosen.text;
+    const metFb  = METRIC_FB[state.questionObj] || {};
+    fbType    = isBest ? 'strong' : 'ok';
+    fbIcon    = isBest ? '✓' : '↗';
+    fbVerdict = isBest ? 'Well-aligned metric' : 'This metric can work — see explanation';
+    fbText    = metFb[chosen.key] || 'This metric provides some insight into content performance. For the best measurement alignment, choose an indicator that directly reflects the objective behind the audience question.';
+  }
+
+  completedSteps = currentStep + 1;
+  renderNav();
+  renderMobileStrip();
+  renderPlanPanel();
+
+  // Show feedback
+  const fb = document.getElementById('fb-card');
+  fb.className = `fb-card show ${fbType}`;
+  document.getElementById('fb-icon').textContent    = fbIcon;
+  document.getElementById('fb-verdict').textContent = fbVerdict;
+  const advLabel = currentStep < 6 ? `Continue to Step ${currentStep+2} →` : 'Complete my Content Plan →';
+  document.getElementById('fb-body').innerHTML = fbText + `<button class="btn-next" id="btn-next-step">${advLabel}</button>`;
+  document.getElementById('btn-next-step').addEventListener('click', advance);
+  setTimeout(() => fb.scrollIntoView({behavior:'smooth',block:'nearest'}), 80);
+}
+
+function advance() {
+  if(currentStep < 6) renderStep(currentStep+1);
+  else showFinal();
+}
+
+// ─────────────────────────────────────────────
+// FINAL
+// ─────────────────────────────────────────────
+function showFinal() {
+  const sc = SCENARIOS[state.scenario];
+  document.getElementById('po-title').textContent = sc.emoji+' '+sc.label+' — Content Plan';
+
+  const sections = [
+    {lbl:'Business Scenario',      val:sc.label, desc:sc.tagline, highlight:true},
+    {lbl:'Content Pillar',         val:state.pillar},
+    {lbl:'Audience Question',      val:state.question},
+    {lbl:'Content Format',         val:getFormatLabel()},
+    {lbl:'Trust-Building Element', val:state.element},
+    {lbl:'AI Support Role',        val:state.ai},
+    {lbl:'Repurpose As',           val:state.repurpose},
+    {lbl:'Performance Indicator',  val:state.metric}
+  ];
+
+  const html = `
+    <div class="po-scenario-bar">
+      <span class="psb-emoji">${sc.emoji}</span>
+      <div><div class="psb-name">${sc.label}</div><div class="psb-desc">${sc.tagline}</div></div>
+    </div>
+    ${sections.slice(1).map(s=>`
+      <div class="po-section">
+        <div class="pos-label">${s.lbl}</div>
+        <div class="pos-value${s.highlight?' highlight':''}">${s.val||''}</div>
+      </div>`).join('')}
+    <div class="po-quality"><strong>Content planning note:</strong> This plan works because every decision connects back to the audience question. The format serves the question's intent, the content element adds original human value, AI supports production without replacing judgment, and the performance indicator measures what the content was actually designed to achieve.</div>`;
+
+  document.getElementById('po-content').innerHTML = html;
+  showScreen('screen-final');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────
+// COPY
+// ─────────────────────────────────────────────
+function copyPlan() {
+  const sc = SCENARIOS[state.scenario];
+  const lines = [
+    'CONTENT PLAN',
+    '─'.repeat(44),
+    'Scenario:              '+sc.label,
+    'Content Pillar:        '+state.pillar,
+    'Audience Question:     '+state.question,
+    'Content Format:        '+getFormatLabel(),
+    'Trust-Building Element:'+state.element,
+    'AI Support Role:       '+state.ai,
+    'Repurpose As:          '+state.repurpose,
+    'Performance Indicator: '+state.metric,
+    '─'.repeat(44),
+    'MKT3252 Content Planning Studio · Nexford University'
+  ];
+  const text = lines.join('\n');
+  const btn  = document.getElementById('btn-copy');
+  const doFb = () => { btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy plan ↗',2500); };
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(doFb).catch(()=>fallbackCopy(text,doFb));
+  else fallbackCopy(text,doFb);
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){}
+  document.body.removeChild(ta);
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function reset(){
+  state={scenario:null,pillar:null,pillarIdx:-1,question:null,questionType:null,questionObj:null,questionIdx:-1,format:null,formatKey:null,element:null,ai:null,repurpose:null,metric:null};
+  currentStep=0; completedSteps=0; currentOptions=[];
+  document.querySelectorAll('.sc-card').forEach(c=>c.classList.remove('picked'));
+  document.getElementById('btn-start').disabled=true;
+  showScreen('screen-intro');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
